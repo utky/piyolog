@@ -1,0 +1,24 @@
+version: 2
+
+seeds:
+  - name: known_event_types
+    description: >
+      既知イベント種別 (方針P) の単一の定義元。docs/known_event_types.md の種別リストと
+      intermediate で構造化するかどうか (is_structured) を持つ。staging の未知種別検知テストと
+      intermediate の種別振り分けの両方がこれを参照する。
+    config:
+      column_types:
+        event_type: string
+        is_structured: boolean
+    columns:
+      - name: event_type
+        tests:
+          - unique
+          - not_null
+      - name: is_structured
+        description: >
+          true は detail_raw を種別ごとモデル (int_piyolog__events_<entity>) で構造化する種別。
+          false は構造化せず int_piyolog__events_free_text にまとめる種別。
+          数値/量型・ルーティン型等の意味的な分類は docs/known_event_types.md にのみ持つ。
+        tests:
+          - not_null
