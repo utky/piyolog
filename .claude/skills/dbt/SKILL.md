@@ -65,12 +65,12 @@ staging は dbt SQL モデルが raw を直接パースするのではなく、`
 
 ## intermediate 設計方針
 
-- 既知種別は seed `known_event_types`（`dbt/seeds/`, `event_type` → `event_group`）が単一の定義元。
+- 既知種別は seed `known_event_types`（`dbt/seeds/`, `event_type` → `is_structured`）が単一の定義元。
   種別を追加するときは seed と `docs/known_event_types.md` の両方を更新する
 - 土台 `int_piyolog__events`（table）で child_name / log_date を付与し、未知種別を `その他` に寄せる
   （方針 P）。種別ごとモデルはこれを参照する view
-- 構造化する種別（measurement / state / breastfeeding / training）は `int_piyolog__events_<entity>` を
-  個別に作る。構造化しない種別（free_text / routine / milestone）は `int_piyolog__events_free_text`
+- 構造化する種別（`is_structured = true`）は `int_piyolog__events_<entity>` を
+  個別に作る。構造化しない種別（`is_structured = false`）は `int_piyolog__events_free_text`
   に集約する（[ADR-0011](../../../docs/adr/0011-intermediate-event-type-models.md)）
 - 種別ごとモデルは共通列マクロ `piyolog_event_columns()` で始め、末尾に `memo` と `detail_raw` を残す。
   値と補足メモの区切りは半角スペース2つ（`piyolog_detail_memo()`）

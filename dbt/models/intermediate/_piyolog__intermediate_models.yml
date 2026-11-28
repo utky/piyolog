@@ -4,7 +4,7 @@ models:
   - name: int_piyolog__events
     description: >
       全種別のイベント。stg_piyolog__events に child_name / log_date を付与し、
-      seed known_event_types で event_type / event_group を確定させたもの。
+      seed known_event_types で event_type / is_structured を確定させたもの。
       未知種別は event_type = その他 に寄せる (方針P)。種別ごとモデルの土台。
     columns:
       - name: event_id
@@ -29,13 +29,12 @@ models:
               arguments:
                 to: ref('known_event_types')
                 field: event_type
-      - name: event_group
-        description: seed known_event_types の event_group (構造化方針による分類)
+      - name: is_structured
+        description: >
+          seed known_event_types の is_structured。true は種別ごとモデルで構造化する種別、
+          false は int_piyolog__events_free_text に入る種別。未知種別は その他 と同じ false
         tests:
           - not_null
-          - accepted_values:
-              arguments:
-                values: [measurement, state, breastfeeding, training, free_text, routine, milestone]
       - name: event_type_raw
         description: staging の種別の生テキスト
       - name: is_unknown_event_type
@@ -275,7 +274,7 @@ models:
         description: 単独行で書かれた実施/装着時間 (`30分` 等) を秒に換算したもの
 
   - name: int_piyolog__events_free_text
-    description: 構造化しない種別 (event_group = free_text / routine / milestone) をまとめたもの。event_type で絞り込んで使う (ADR-0011)。
+    description: 構造化しない種別 (is_structured = false) をまとめたもの。event_type で絞り込んで使う (ADR-0011)。
     columns:
       - name: event_id
         description: "`{daily_header_id}:{event_seq}`。int_piyolog__events の主キー"

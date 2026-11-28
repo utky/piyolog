@@ -8,11 +8,10 @@
 
 dbt では既知種別を seed `dbt/seeds/known_event_types.csv` で定義しており、staging の未知種別検知と
 intermediate の種別振り分けはこの seed を参照する([ADR-0011](adr/0011-intermediate-event-type-models.md))。
-**種別を追加するときは、このドキュメントと seed の両方を更新する。** seed の `event_group` は
-下表の「グループ」を英語の識別子にしたもの(数値/量型 = measurement, 状態型 = state,
-授乳型 = breastfeeding, 自由記述型 = free_text, トレーニング型 = training,
-ルーティン型 = routine, 発達記録型 = milestone)。ただし `白湯` は下表では数値/量型だが、
-127件中123件が空欄で量の記録が1件しかないため、seed では free_text にしている。
+**種別を追加するときは、このドキュメントと seed の両方を更新する。** seed には下表の「グループ」は持たせず、
+intermediate で構造化するかどうか (`is_structured`) だけを持つ。数値/量型・状態型・授乳型・
+トレーニング型は `true`、自由記述型・ルーティン型・発達記録型は `false`。ただし `白湯` は下表では
+数値/量型だが、127件中123件が空欄で量の記録が1件しかないため、seed では `false` にしている。
 
 ## 抽出方法の注記
 

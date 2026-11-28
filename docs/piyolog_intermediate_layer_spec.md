@@ -12,18 +12,20 @@ intermediate層の種別ごとモデル(`piyolog_intermediate.int_piyolog__event
 ## 1. 構成
 
 ```
-seed known_event_types (35種別, event_type → event_group)
+seed known_event_types (35種別, event_type → is_structured)
           │
 stg_piyolog__events ─┬─ stg_piyolog__daily_headers
                      ▼
-int_piyolog__events (table)  全イベント + child_name / log_date / event_type / event_group
-   ├─ measurement   : temperature / formula_milk / drink / breast_pumping /
+int_piyolog__events (table)  全イベント + child_name / log_date / event_type / is_structured
+   │ is_structured = true (種別ごとに個別モデル)
+   ├─ 数値/量型     : temperature / formula_milk / drink / breast_pumping /
    │                  expressed_breast_milk / weight / height / head_circumference /
    │                  chest_circumference
-   ├─ state         : wake_up / sleep / pee / poop
-   ├─ breastfeeding : breastfeeding
-   ├─ training      : myobrace
-   └─ free_text / routine / milestone : free_text (20種別を1モデルに集約)
+   ├─ 状態型        : wake_up / sleep / pee / poop
+   ├─ 授乳型        : breastfeeding
+   ├─ トレーニング型: myobrace
+   │ is_structured = false
+   └─ 自由記述型・ルーティン型・発達記録型 : free_text (20種別を1モデルに集約)
 ```
 
 種別ごとモデルは `int_piyolog__events_<entity>` で、すべて view(土台の table を参照するだけ)。
@@ -56,7 +58,7 @@ int_piyolog__events (table)  全イベント + child_name / log_date / event_typ
 |---|---|
 | 共通列 | §2 |
 | `event_type` | 既知種別。seed に無い種別は `その他` |
-| `event_group` | seed の `event_group`。未知種別は `その他` の group (`free_text`) |
+| `is_structured` | seed の `is_structured`。未知種別は `その他` と同じ `false` |
 | `event_type_raw` | staging の種別の生テキスト |
 | `is_unknown_event_type` | `その他` に寄せた行なら true |
 | `detail_raw` | staging の詳細の生テキスト |
@@ -82,7 +84,7 @@ table で実体化する(staging view を参照するたびに Python UDF が再
 | `_poop` | うんち | `poop_tags` ARRAY<STRING>, `amount`, `consistency`, `color` | `(多め/やわらかめ)  おまるで成功` |
 | `_breastfeeding` | 母乳 | `left_minutes`, `right_minutes`, `total_minutes`, `side_order_mark`, `volume_ml` | `左10分 ◀ 右10分  寝落ち` |
 | `_myobrace` | マイオブレース | `overnight_trial_result`, `duration_seconds` | `朝までトライ🔴` / `あいうべ体操\n30分` |
-| `_free_text` | 自由記述・ルーティン・発達記録の20種別 + 未知種別 | `event_type`, `event_group`, `event_type_raw`, `is_unknown_event_type` | — |
+| `_free_text` | 自由記述・ルーティン・発達記録の20種別 + 未知種別 | `event_type`, `event_type_raw`, `is_unknown_event_type` | — |
 
 ### 種別ごとの補足
 
@@ -109,7 +111,7 @@ table で実体化する(staging view を参照するたびに Python UDF が再
 | `unique` / `not_null` | 全モデルの `event_id` | error |
 | `relationships` → seed | `int_piyolog__events.event_type` | error |
 | `relationships` → seed | `stg_piyolog__events.event_type_raw`(未知種別検知、方針P) | warn |
-| `accepted_values` | `int_piyolog__events.event_group` | error |
+| `not_null` | `int_piyolog__events.is_structured` | error |
 | `parsed_when_detail_present`(generic) | 数値列(`temperature_celsius` / `volume_ml` / `weight_g` / `*_cm` / `sleep_duration_minutes` / `total_minutes`) | warn |
 | `accepted_values` | `side_order_mark` / `overnight_trial_result` | warn |
 | `assert_int_piyolog__events_poop_known_tags`(singular) | うんちの未知の選択肢 | warn |

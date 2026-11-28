@@ -22,10 +22,10 @@ known_event_types as (
 
 ),
 
--- 未知種別を寄せる先 (その他) の event_group
-fallback_group as (
+-- 未知種別を寄せる先 (その他) の is_structured
+fallback as (
 
-    select event_group
+    select is_structured
     from known_event_types
     where event_type = 'その他'
 
@@ -42,11 +42,11 @@ joined as (
         events.event_type_raw,
         events.detail_raw,
         known_event_types.event_type as known_event_type,
-        coalesce(known_event_types.event_group, fallback_group.event_group) as event_group
+        coalesce(known_event_types.is_structured, fallback.is_structured) as is_structured
     from events
     inner join headers on events.daily_header_id = headers.daily_header_id
     left join known_event_types on events.event_type_raw = known_event_types.event_type
-    cross join fallback_group
+    cross join fallback
 
 )
 
@@ -56,7 +56,7 @@ select
     child_name,
     log_date,
     event_at,
-    event_group,
+    is_structured,
     event_type_raw,
     detail_raw,
     concat(daily_header_id, ':', cast(event_seq as string)) as event_id,

@@ -114,7 +114,7 @@ dbt/BigQuery に完結させる方式に変更した ([ADR-0009](docs/adr/0009-b
 設計は [ADR-0011](docs/adr/0011-intermediate-event-type-models.md)、仕様は `docs/piyolog_intermediate_layer_spec.md`。
 
 - [x] 確定した種別リスト (`docs/known_event_types.md`) をもとに種別ごとテーブルのスキーマを設計する
-  - 既知種別を seed `known_event_types` (event_type → event_group) に一元化し、staging の未知種別検知も seed 参照の relationships テストに置き換え
+  - 既知種別を seed `known_event_types` (event_type → is_structured) に一元化し、staging の未知種別検知も seed 参照の relationships テストに置き換え
   - 構造化できる15種別 (数値/量型・状態型・授乳型・トレーニング型) は個別モデル、構造化しない20種別 (自由記述型・ルーティン型・発達記録型) は `int_piyolog__events_free_text` に集約
   - `白湯` は実データ上ほぼ空欄のため数値/量型ではなく自由記述型 (free_text) に分類
 - [x] `stg_piyolog__events` から種別ごとに分割する dbt モデルを実装する (土台 `int_piyolog__events` (table) + 16モデル)
