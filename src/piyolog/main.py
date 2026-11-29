@@ -18,7 +18,6 @@ import logging
 import os
 
 import google.auth
-from google.cloud import bigquery
 
 from piyolog import bq, drive, selection
 from piyolog.config import Config
@@ -67,7 +66,7 @@ def main() -> None:
 
     credentials, _ = google.auth.default(scopes=["https://www.googleapis.com/auth/drive.readonly"])
     drive_service = drive.build_drive_service(credentials)
-    bq_client = bigquery.Client(project=config.bq_project_id)
+    bq_client = bq.build_client(config.bq_project_id)
 
     bq.verify_table_exists(
         bq_client, config.bq_project_id, config.bq_dataset_id, config.bq_table_id

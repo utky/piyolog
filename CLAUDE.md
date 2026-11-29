@@ -43,6 +43,10 @@ docker build -t piyolog .                       # 取り込みジョブ
 docker build -f Dockerfile.dbt -t piyolog-dbt .  # dbt ジョブ ([dependency-groups] dbt のみ)
 ```
 
+BigQuery のジョブには請求の分類用に `app=piyolog` ラベルを付ける (lofilab プロジェクトは他アプリと
+共用)。importer は `bq.build_client()`、dbt は `dbt_project.yml` の `query-comment` で自動的に付く。
+手動で `bq query` を実行するときは `--label=app:piyolog --label=component:analysis` を付けること。
+
 インフラは OpenTofu (`tf/`) で管理し、apply はローカルから手動で行う (CI では apply しない)。
 イメージの build/push と Cloud Run job の再デプロイは `deploy.yml` が main への push で行う。
 

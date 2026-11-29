@@ -26,7 +26,7 @@ def _patch_io(
     mocker: MockerFixture, files: list[DriveFile], loaded_at: dict[date, datetime]
 ) -> Any:
     mocker.patch.object(main_mod.google.auth, "default", return_value=(object(), None))
-    mocker.patch.object(main_mod.bigquery, "Client")
+    mocker.patch.object(main_mod.bq, "build_client")
     mocker.patch.object(main_mod.drive, "build_drive_service")
     mocker.patch.object(main_mod.drive, "list_piyolog_files", return_value=files)
     mocker.patch.object(

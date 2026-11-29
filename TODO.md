@@ -50,6 +50,9 @@
 - [x] Cloud Scheduler を手動トリガーし、Cloud Run job が実際に raw 層への取り込みを完走することを確認する (2026-07-02, execution `piyolog-importer-kcggq`, child_a 55件/child_b 12件を `piyolog_raw.export_files` に取り込み完了。なお lofilab 側で Drive API が無効化されていたため一度失敗し、有効化後に再実行して成功)
 - [ ] 上記構成をもとに Google Cloud の費用を見積もる (Cloud Run job 実行時間課金, BigQuery ストレージ/クエリ, Artifact Registry ストレージ, Cloud Scheduler 等)
   - 保留: 実際の billing console にデータが蓄積されてから見積もる
+  - lofilab は他アプリと共用のため、BigQuery のジョブに `app=piyolog` / `component=importer|dbt` ラベルを付け、請求レポートで分類できるようにした (dbt: `query-comment` の `job-label`、importer: `bq.build_client()` の既定ジョブ設定)。ストレージはデータセットの Terraform `default_labels` で分類済み
+  - [ ] ラベル付与のデプロイ後、請求レポート (または billing export) で `app=piyolog` によりクエリ料金を分けられること、Python UDF の実行料金 (`MANAGED_ROUTINE_EXECUTION`) にもラベルが付くことを確認する
+  - dbt seed のロードジョブにはラベルが付かない (dbt-bigquery がジョブラベルを渡さない)。ロードジョブは無料なので請求の分類には影響しない
 
 ---
 
@@ -119,7 +122,7 @@ dbt/BigQuery に完結させる方式に変更した ([ADR-0009](docs/adr/0009-b
   - `白湯` は実データ上ほぼ空欄のため数値/量型ではなく自由記述型 (free_text) に分類
 - [x] `stg_piyolog__events` から種別ごとに分割する dbt モデルを実装する (土台 `int_piyolog__events` (table) + 16モデル)
 - [x] 実データに対して各モデルの SELECT を検証する (2026-11-28、BigQuery スクリプトの一時テーブルで実施。66,756件で件数一致、数値列のパース漏れは既知例外 `母乳` 5件 / `( ! )` 4件のみ)
-- [ ] マージ後、日次 Workflow (または手動実行) の `dbt build` で seed・intermediate モデルが作成され、テストが通る (warn は上記既知例外のみ) ことを確認する
+- [x] マージ後、日次 Workflow (または手動実行) の `dbt build` で seed・intermediate モデルが作成され、テストが通る (warn は上記既知例外のみ) ことを確認する (2026-11-29、`piyolog-dbt` を手動実行 (execution `piyolog-dbt-lthzr`)。PASS=91 / WARN=2 / ERROR=0、WARN は既知例外の2テストのみ。課金 750 MiB/回で無料枠内)
 - [ ] (ユーザー確認) 母乳の記号 `▶` / `◀` とマイオブレースの記号 `🔴` / `△` / `▲` / `❌` の意味をアプリ仕様で確認し、必要なら意味づけした列を追加する
 
 ## フェーズ5: intermediate - 区間データ・enrich (設計 TODO)
