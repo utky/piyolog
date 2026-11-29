@@ -9,6 +9,15 @@ function-paths: ["functions"]
 seed-paths: ["seeds"]
 macro-paths: ["macros"]
 
+# 全クエリのジョブラベル。lofilab プロジェクトは他アプリと共用のため、請求レポートで
+# piyolog のクエリ料金を分けられるようにする (importer 側は src/piyolog/bq.py の JOB_LABELS)。
+# comment を JSON にすると、そのキーと値が BigQuery のジョブラベルになる
+# (dbt が付ける dbt_invocation_id も残る)。seed のロードジョブには dbt-bigquery が
+# ラベルを渡さないため付かないが、ロードジョブは無料なので請求には影響しない。
+query-comment:
+  comment: "{{ tojson({'app': 'piyolog', 'component': 'dbt'}) }}"
+  job-label: true
+
 clean-targets:
   - "target"
   - "dbt_packages"

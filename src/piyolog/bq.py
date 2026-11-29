@@ -7,9 +7,14 @@ from dataclasses import dataclass
 from datetime import date, datetime, timezone
 
 from google.api_core.exceptions import NotFound
+from google.auth.credentials import Credentials
 from google.cloud import bigquery
 
 log = logging.getLogger(__name__)
+
+# 全ジョブに付けるラベル。lofilab プロジェクトは他アプリと共用のため、請求レポートで
+# piyolog のクエリ料金を分けられるようにする (dbt 側は dbt_project.yml の query-comment)。
+JOB_LABELS = {"app": "piyolog", "component": "importer"}
 
 SCHEMA = [
     bigquery.SchemaField("child_name", "STRING", mode="REQUIRED"),
@@ -39,6 +44,19 @@ class ExportRecord:
             "raw_content": self.raw_content,
             "loaded_at": self.loaded_at.isoformat(),
         }
+
+
+def build_client(project: str, credentials: Credentials | None = None) -> bigquery.Client:
+    """Return a client whose query and load jobs all carry JOB_LABELS by default.
+
+    The defaults are merged into per-call job configs, so individual calls need no labels.
+    """
+    return bigquery.Client(
+        project=project,
+        credentials=credentials,
+        default_query_job_config=bigquery.QueryJobConfig(labels=JOB_LABELS),
+        default_load_job_config=bigquery.LoadJobConfig(labels=JOB_LABELS),
+    )
 
 
 def verify_table_exists(

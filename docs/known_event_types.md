@@ -149,7 +149,8 @@ staging では `event_type_raw` を生のまま保持し、`その他` への寄
 ## 再現方法
 
 ```bash
-bq query --project_id=lofilab --use_legacy_sql=false < sql/analysis/extract_event_types.sql
+bq query --project_id=lofilab --use_legacy_sql=false \
+  --label=app:piyolog --label=component:analysis < sql/analysis/extract_event_types.sql
 ```
 
 新しい月次データが取り込まれた後に再実行し、このリストとの差分(未知種別の有無)を
